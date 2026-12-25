@@ -155,7 +155,54 @@ out = generate(
 
 ---
 
-## 十、目录结构
+## 十、自定义裁剪：按数量 / 按领域挑专家
+
+### 1) 按数量快速裁剪（纯 Python 标准库，零外部依赖）
+
+```bash
+# 第一步：按 router gate.weight 行 L2 范数生成保留清单（支持任意 --keep-k，如 64 / 96 / 128）
+python3 scripts/score_gates_stdlib.py \
+  --model-dir /path/to/Qwen4-35B-A3B-FP8 \
+  --keep-k 96 \
+  --out-json keep_96.json
+
+# 第二步：流式裁剪、重编号 0..K-1、同步切片 gate.weight、丢弃 MTP（加 --drop-vision 可同时丢视觉塔）
+python3 scripts/prune_safetensors_stdlib.py \
+  --model-dir /path/to/Qwen4-35B-A3B-FP8 \
+  --keep-json keep_96.json \
+  --out-dir /path/to/Qwen4-35B-A3B-FP8-96e \
+  --drop-mtp
+```
+
+### 2) 按自己业务领域挑专家（自定义 JSON 格式）
+
+`score_gates_stdlib.py` 使用的是免前向静态代理打分。如果你想按特定领域（如代码 / 数学 / 绘画）用真实校准集跑前向激活统计挑专家，只需生成同格式 JSON（键为层号字符串 `"0"`–`"39"`，值为该层要保留的旧专家 ID 列表，每层数量可不同）：
+
+```json
+{
+  "0": [0, 3, 7, 12, ...],
+  "1": [1, 4, 9, 15, ...],
+  "39": [2, 5, 8, 19, ...]
+}
+```
+
+然后直接传给 `scripts/prune_safetensors_stdlib.py --keep-json keep_custom.json ...` 即可完成零依赖流式裁剪！
+
+### 3) 在 16GB Apple Silicon 上运行裁剪后的 MLX 模型
+
+```bash
+python3 scripts/run_qwen4_pread.py \
+  --model-dir /path/to/Qwen4-35B-A3B-128e-MLX-4bit \
+  --prefill-step-size 256 \
+  --max-tokens 1024 \
+  --prompt "你好，请用简短 JSON 自我介绍。"
+```
+
+> 注：`scripts/convert_128e_compact.py` 为早期 16GB MLX 量化内存探针骨架（已参数化 `--src`），仅用于评估量化后常驻内存占用，不含落盘导出逻辑。
+
+---
+
+## 十一、目录结构
 
 ```text
 qwen4-16b-prune/

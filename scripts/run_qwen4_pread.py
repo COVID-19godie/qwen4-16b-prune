@@ -6,6 +6,7 @@ and keeps only ~6.75 GB of backbone + 32 mxfp8 experts + vision tower in memory.
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import struct
@@ -21,7 +22,7 @@ from mlx_vlm.models.qwen4_exp.language import ShardedEmbedding
 from mlx_vlm.models.qwen4_moe import Model as Qwen4MoeModel, ModelConfig as Qwen4MoeConfig
 from mlx_vlm.utils import load_config, load_processor
 
-MODEL_DIR = Path("/Users/zmg/models/Qwen4-35B-A3B-32e-MLX-4bit")
+DEFAULT_MODEL_DIR = Path("/Users/zmg/models/Qwen4-35B-A3B-128e-MLX-4bit")
 PREFIX = "language_model.model.layers.1.ple.ple_embedding.ngram_embedding.shards."
 
 DTYPE_BYTES = {
@@ -109,16 +110,34 @@ def patch_sharded_embedding(table: PreadShardTable) -> None:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(
+        description="Run pruned Qwen4 MLX model with read-only os.pread() PLE lookup (0 SSD writes)."
+    )
+    ap.add_argument("--model-dir", type=Path, default=DEFAULT_MODEL_DIR, help="Path to MLX model directory")
+    ap.add_argument(
+        "--prompt",
+        type=str,
+        default="输出一条连续长弧 stroke 的 brush_cli JSON 参数，从 (120,240) 到 (420,260)，熟宣毛笔 langhao。只输出 JSON。",
+    )
+    ap.add_argument("--prompt-file", type=Path, default=None, help="Read prompt text from a UTF-8 file")
+    ap.add_argument("--max-tokens", type=int, default=512)
+    ap.add_argument("--temp", type=float, default=0.2)
+    ap.add_argument("--prefill-step-size", type=int, default=256, help="Chunked prefill size (256 avoids OOM on 16GB)")
+    args = ap.parse_args()
+
+    model_dir = args.model_dir.expanduser().resolve()
+    prompt_text = args.prompt_file.read_text(encoding="utf-8") if args.prompt_file else args.prompt
+
     t0 = time.time()
-    print("[1] Indexing PLE shards (pure read-only os.pread)...")
-    table = PreadShardTable(MODEL_DIR)
+    print(f"[1] Indexing PLE shards (pure read-only os.pread) from {model_dir} ...")
+    table = PreadShardTable(model_dir)
     patch_sharded_embedding(table)
 
-    print("[2] Loading backbone + 32 mxfp8 experts + vision tower (skipping 11.53 GB PLE)...")
-    config = load_config(str(MODEL_DIR), trust_remote_code=True)
+    print("[2] Loading backbone + routed experts + vision tower (skipping 11.53 GB PLE)...")
+    config = load_config(str(model_dir), trust_remote_code=True)
     model = Qwen4MoeModel(Qwen4MoeConfig.from_dict(config))
 
-    idx = json.loads((MODEL_DIR / "model.safetensors.index.json").read_text())
+    idx = json.loads((model_dir / "model.safetensors.index.json").read_text())
     all_keys = set(idx["weight_map"].keys())
     q_cfg = config.get("quantization", {})
     if q_cfg:
@@ -147,7 +166,7 @@ def main() -> None:
         shard_keys = [k for k, v in idx["weight_map"].items() if v == shard]
         if all(k.startswith(PREFIX) for k in shard_keys):
             continue
-        w = mx.load(str(MODEL_DIR / shard))
+        w = mx.load(str(model_dir / shard))
         for k, v in w.items():
             if not k.startswith(PREFIX):
                 weights[k] = v
@@ -156,10 +175,17 @@ def main() -> None:
     mx.eval(model.parameters())
     print(f"[3] Loaded in {time.time() - t0:.1f}s | active_mem={mx.get_active_memory()/1e9:.2f} GB | peak_mem={mx.get_peak_memory()/1e9:.2f} GB")
 
-    processor = load_processor(MODEL_DIR, trust_remote_code=True)
-    prompt = "输出一条连续长弧 stroke 的 brush_cli JSON 参数，从 (120,240) 到 (420,260)，熟宣毛笔 langhao。只输出 JSON。"
-    print("[4] Running generation test...")
-    res = generate(model, processor, prompt=prompt, max_tokens=100, temp=0.2, verbose=True)
+    processor = load_processor(model_dir, trust_remote_code=True)
+    print(f"[4] Running generation (prefill_step_size={args.prefill_step_size})...")
+    generate(
+        model,
+        processor,
+        prompt=prompt_text,
+        max_tokens=args.max_tokens,
+        temp=args.temp,
+        prefill_step_size=args.prefill_step_size,
+        verbose=True,
+    )
     print(f"\n[DONE] peak_mem={mx.get_peak_memory()/1e9:.2f} GB")
 
 

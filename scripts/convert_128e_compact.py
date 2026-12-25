@@ -1,31 +1,33 @@
-"""Compact streaming converter for Qwen4-35B-A3B-FP8-128e on 16GB Mac mini.
+"""Memory-probe prototype for mixed-precision 4-bit quantization of Qwen4-35B-A3B-FP8-128e on 16GB MLX.
 
-Skips writing the 11.53 GB PLE ngram_embedding shards (saves disk & RAM) and
-quantizes routed experts (switch_mlp) to true 4-bit (group_size=64, affine),
-keeping router/shared_expert/attention/vision at their quantized precision.
+NOTE: This is an early memory-measurement skeleton (it skips PLE allocation and
+quantizes linear layers in memory, without writing final safetensors shards).
+Pass --src to point to your pruned FP8 checkpoint directory.
 """
 
 from __future__ import annotations
 
-import json
+import argparse
 import time
 from pathlib import Path
 
 import mlx.core as mx
 import mlx.nn as nn
 from mlx_vlm.models.qwen4_moe import Model as Qwen4MoeModel, ModelConfig as Qwen4MoeConfig
-from mlx_vlm.utils import load_config, load_model_weights
+from mlx_vlm.utils import load_config
 
-SRC = Path("/Users/zmg/models/Qwen4-35B-A3B-FP8-128e")
-DST = Path("/Users/zmg/models/Qwen4-35B-A3B-128e-compact4")
 PREFIX = "language_model.model.layers.1.ple.ple_embedding.ngram_embedding.shards."
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Probe 16GB MLX mixed-precision quantization memory footprint.")
+    ap.add_argument("--src", required=True, type=Path, help="Path to pruned FP8 model directory")
+    args = ap.parse_args()
+
+    src = args.src.expanduser().resolve()
     t0 = time.time()
-    DST.mkdir(parents=True, exist_ok=True)
-    print("[1] Loading config and initializing model (skipping PLE alloc)...")
-    config = load_config(str(SRC), trust_remote_code=True)
+    print(f"[1] Loading config and initializing model from {src} (skipping PLE alloc)...")
+    config = load_config(str(src), trust_remote_code=True)
     model = Qwen4MoeModel(Qwen4MoeConfig.from_dict(config))
 
     # Release PLE shards immediately to stay well under 16GB RAM
