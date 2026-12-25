@@ -9,10 +9,9 @@
 
 | 模型版本 | 平台 | 链接 |
 |---|---|---|
-| **原始底模 FP8**（57 GB，供自定义专家裁剪） | ModelScope 魔搭社区 | https://modelscope.cn/models/Qwen/Qwen4-35B-A3B-FP8 |
-| **裁剪成品 `128e-MLX-4bit`**（16GB Mac mini M4 直跑） | ModelScope 魔搭社区 | https://modelscope.cn/models/zmg666/Qwen4-35B-A3B-128e-MLX-4bit |
+| **原始底模 FP8**（57 GB，官方原版，供自定义专家裁剪） | ModelScope 魔搭社区 | https://modelscope.cn/models/Qwen/Qwen4-35B-A3B-FP8 |
 
-> **提示**：Hugging Face 镜像（`Zhang-mg/Qwen4-35B-A3B-128e-MLX-4bit`）目前收到乱码反馈，已暂时下线链接排查中，请暂勿下载该 HF 镜像。
+> **重要警告（2026-12-25 排查实锤）**：此前通过云端脚本重建上传的 `128e-MLX-4bit`（**Hugging Face 与 ModelScope 两处分片字节完全相同**）存在致命 Bug——`PLE` `ngram_embedding.shards.*` 反量化数值被放大了约 **200×**（例如 `shard 0`：`scale -0.0718 → +14.94`，`bias +0.574 → -112.0`），会导致模型前向激活爆炸、输出全乱码！**已暂时下线两处链接，修复重传后恢复。**
 
 ---
 
