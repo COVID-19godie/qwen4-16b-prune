@@ -5,6 +5,14 @@
 
 ![封面](assets/bilibili_cover_qwen4_16b.png)
 
+## 模型下载链接（魔搭社区 / Hugging Face）
+
+| 模型版本 | 平台 | 链接 |
+|---|---|---|
+| **原始底模 FP8**（57 GB，供自定义专家裁剪） | ModelScope 魔搭社区 | https://modelscope.cn/models/Qwen/Qwen4-35B-A3B-FP8 |
+| **裁剪成品 `128e-MLX-4bit`**（16GB Mac mini M4 直跑） | ModelScope 魔搭社区 | https://modelscope.cn/models/zmg666/Qwen4-35B-A3B-128e-MLX-4bit |
+| **裁剪成品 `128e-MLX-4bit`**（海外镜像） | Hugging Face | https://huggingface.co/Zhang-mg/Qwen4-35B-A3B-128e-MLX-4bit |
+
 ---
 
 ## 核心成果一览（Apple Mac mini M4 · 16GB 统一内存）
