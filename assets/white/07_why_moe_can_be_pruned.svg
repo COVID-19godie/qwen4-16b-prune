@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#f8fafc"/>
+  <rect x="60" y="50" width="1800" height="980" rx="28" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" filter="url(#shadow)"/>
+
+  <!-- Title -->
+  <text x="120" y="130" font-size="44" font-weight="800" fill="#0f172a">为什么 MoE 模型可以“拆”？（专家圆桌会议原理）</text>
+  <text x="120" y="178" font-size="24" fill="#475569">Qwen4-35B-A3B 每层有 256 个小专家，但每次回答问题只会叫其中 8 个发言 + 1 个固定主持人</text>
+
+  <!-- LEFT PANEL: Dense Model -->
+  <g transform="translate(120, 240)">
+    <rect width="520" height="630" rx="24" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="260" y="58" font-size="28" font-weight="700" fill="#334155" text-anchor="middle">传统 Dense 模型（铁板一块）</text>
+    <text x="260" y="92" font-size="18" fill="#64748b" text-anchor="middle">每次每个字都要让 100% 参数全部干活</text>
+
+    <!-- Solid block -->
+    <rect x="80" y="140" width="360" height="320" rx="20" fill="#475569"/>
+    <g fill="#64748b">
+      <rect x="108" y="170" width="90" height="60" rx="8"/>
+      <rect x="215" y="170" width="90" height="60" rx="8"/>
+      <rect x="322" y="170" width="90" height="60" rx="8"/>
+      <rect x="108" y="250" width="90" height="60" rx="8"/>
+      <rect x="215" y="250" width="90" height="60" rx="8"/>
+      <rect x="322" y="250" width="90" height="60" rx="8"/>
+      <rect x="108" y="330" width="90" height="60" rx="8"/>
+      <rect x="215" y="330" width="90" height="60" rx="8"/>
+      <rect x="322" y="330" width="90" height="60" rx="8"/>
+    </g>
+    <text x="260" y="428" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">全员必须到场，没法单拆</text>
+
+    <rect x="55" y="495" width="410" height="90" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="260" y="534" font-size="19" font-weight="700" fill="#b91c1c" text-anchor="middle">想瘦身？只能整层砍或重新蒸馏</text>
+    <text x="260" y="564" font-size="16" fill="#64748b" text-anchor="middle">没有“路由器”，一动就会伤筋动骨</text>
+  </g>
+
+  <!-- RIGHT PANEL: MoE Expert Roundtable -->
+  <g transform="translate(690, 240)">
+    <rect width="1110" height="630" rx="24" fill="#f0fdfa" stroke="#0d9488" stroke-width="3"/>
+    <text x="555" y="58" font-size="28" font-weight="800" fill="#0f172a" text-anchor="middle">Qwen4-35B-A3B 稀疏 MoE（256 选 8 + 1 共享）</text>
+    <text x="555" y="92" font-size="18" fill="#0f766e" text-anchor="middle">FP8 版每个专家都是独立文件键！不用切大矩阵，直接点名保留或请出门</text>
+
+    <!-- Router (Host) -->
+    <g transform="translate(80, 140)">
+      <rect width="260" height="145" rx="20" fill="#1e3a8a" filter="url(#shadow)"/>
+      <circle cx="52" cy="72" r="28" fill="#93c5fd"/>
+      <text x="52" y="79" font-size="22" font-weight="800" fill="#1e3a8a" text-anchor="middle">R</text>
+      <text x="165" y="60" font-size="22" font-weight="800" fill="#ffffff" text-anchor="middle">Router 主持人</text>
+      <text x="165" y="88" font-size="15" fill="#bfdbfe" text-anchor="middle">保留 BF16 高精度</text>
+      <text x="165" y="112" font-size="14" fill="#93c5fd" text-anchor="middle">决定叫哪 8 个专家发言</text>
+    </g>
+
+    <!-- Shared Expert -->
+    <g transform="translate(80, 325)">
+      <rect width="260" height="145" rx="20" fill="#0f766e" filter="url(#shadow)"/>
+      <circle cx="52" cy="72" r="28" fill="#99f6e4"/>
+      <text x="52" y="79" font-size="22" font-weight="800" fill="#0f766e" text-anchor="middle">S</text>
+      <text x="165" y="60" font-size="22" font-weight="800" fill="#ffffff" text-anchor="middle">Shared 共享专家</text>
+      <text x="165" y="88" font-size="15" fill="#ccfbf1" text-anchor="middle">100% 必留（8-bit）</text>
+      <text x="165" y="112" font-size="14" fill="#99f6e4" text-anchor="middle">每个字都发言，稳住基本功</text>
+    </g>
+
+    <!-- Roundtable of Experts -->
+    <g transform="translate(390, 130)">
+      <rect width="665" height="350" rx="22" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="332" y="42" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">专家圆桌讨论区（保留 128 个核心 · 请出门 128 个冷门）</text>
+
+      <!-- Active/Kept experts (teal) -->
+      <g transform="translate(38, 72)">
+        <!-- Row 1: Kept -->
+        <circle cx="40" cy="40" r="30" fill="#0d9488"/>
+        <text x="40" y="46" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">构图</text>
+        <circle cx="125" cy="40" r="30" fill="#0d9488"/>
+        <text x="125" y="46" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">JSON</text>
+        <circle cx="210" cy="40" r="30" fill="#0d9488"/>
+        <text x="210" y="46" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">中文</text>
+        <circle cx="295" cy="40" r="30" fill="#0d9488"/>
+        <text x="295" y="46" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">代码</text>
+        <circle cx="380" cy="40" r="30" fill="#0d9488"/>
+        <text x="380" y="46" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">空间</text>
+        <circle cx="465" cy="40" r="30" fill="#0d9488"/>
+        <text x="465" y="46" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">光影</text>
+        <circle cx="550" cy="40" r="30" fill="#0d9488"/>
+        <text x="550" y="46" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">语法</text>
+
+        <!-- Row 2: Kept (more) -->
+        <circle cx="40" cy="122" r="30" fill="#14b8a6"/>
+        <text x="40" y="128" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">笔触</text>
+        <circle cx="125" cy="122" r="30" fill="#14b8a6"/>
+        <text x="125" y="128" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">标点</text>
+        <circle cx="210" cy="122" r="30" fill="#14b8a6"/>
+        <text x="210" y="128" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">收尾</text>
+        <circle cx="295" cy="122" r="30" fill="#14b8a6"/>
+        <text x="295" y="128" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">坐标</text>
+        <circle cx="380" cy="122" r="30" fill="#14b8a6"/>
+        <text x="380" y="128" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">逻辑</text>
+        <circle cx="465" cy="122" r="30" fill="#14b8a6"/>
+        <text x="465" y="128" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">数学</text>
+        <circle cx="550" cy="122" r="30" fill="#14b8a6"/>
+        <text x="550" y="128" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">…</text>
+
+        <!-- Row 3: Dropped (faded gray) -->
+        <circle cx="40" cy="212" r="28" fill="#e2e8f0" stroke="#cbd5e1" stroke-dasharray="4 3" stroke-width="2"/>
+        <text x="40" y="218" font-size="13" fill="#94a3b8" text-anchor="middle">冷门</text>
+        <circle cx="125" cy="212" r="28" fill="#e2e8f0" stroke="#cbd5e1" stroke-dasharray="4 3" stroke-width="2"/>
+        <text x="125" y="218" font-size="13" fill="#94a3b8" text-anchor="middle">小语种</text>
+        <circle cx="210" cy="212" r="28" fill="#e2e8f0" stroke="#cbd5e1" stroke-dasharray="4 3" stroke-width="2"/>
+        <text x="210" y="218" font-size="13" fill="#94a3b8" text-anchor="middle">冷代码</text>
+        <circle cx="295" cy="212" r="28" fill="#e2e8f0" stroke="#cbd5e1" stroke-dasharray="4 3" stroke-width="2"/>
+        <text x="295" y="218" font-size="13" fill="#94a3b8" text-anchor="middle">冷知识</text>
+        <circle cx="380" cy="212" r="28" fill="#e2e8f0" stroke="#cbd5e1" stroke-dasharray="4 3" stroke-width="2"/>
+        <text x="380" y="218" font-size="13" fill="#94a3b8" text-anchor="middle">冗余</text>
+        <circle cx="465" cy="212" r="28" fill="#e2e8f0" stroke="#cbd5e1" stroke-dasharray="4 3" stroke-width="2"/>
+        <text x="465" y="218" font-size="13" fill="#94a3b8" text-anchor="middle">已裁</text>
+        <circle cx="550" cy="212" r="28" fill="#e2e8f0" stroke="#cbd5e1" stroke-dasharray="4 3" stroke-width="2"/>
+        <text x="550" y="218" font-size="13" fill="#94a3b8" text-anchor="middle">…</text>
+      </g>
+    </g>
+
+    <!-- Bottom summary bar -->
+    <rect x="80" y="510" width="975" height="82" rx="16" fill="#0f172a"/>
+    <text x="567" y="560" font-size="23" font-weight="800" fill="#ffffff" text-anchor="middle">实测结果：砍一半专家（128e 真 4-bit）→ 零复读 · 12.09 GB 峰值 · 最高 31.0 tok/s！</text>
+  </g>
+
+  <text x="1800" y="990" font-size="16" fill="#94a3b8" text-anchor="end">Hydrogen Brush · MoE 专家裁剪原理解析</text>
+</svg>

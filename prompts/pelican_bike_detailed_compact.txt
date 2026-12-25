@@ -1,0 +1,38 @@
+Output ONLY a complete, valid animated SVG (`xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"`), no explanation or markdown fences, ending with `</svg>`. All wheel/crank/pedal/leg animations use `dur="1.6s" repeatCount="indefinite"`.
+
+1. Background & Road:
+- Sky `<rect width="800" height="500" fill="#f0f6fc"/>`, ground `<rect y="415" width="800" height="85" fill="#e2e8f0"/>`, road line `y=415` (`#94a3b8`, width 4), dashed line at `y=428` (`stroke-dasharray="24 24"`) with `<animate attributeName="stroke-dashoffset" from="0" to="48" dur="0.8s" repeatCount="indefinite"/>`.
+
+2. Two Rotating Wheels (ground contact `350+65=415`):
+- Rear center `(230,350)`, Front center `(550,350)`. Each: outer tire `r=65` (`stroke="#1e293b" stroke-width="8" fill="none"`), rim `r=57` (`#94a3b8`), hub dot `r=6`, 8 radial spokes inside `<g>` with `<animateTransform attributeName="transform" type="rotate" from="0 cx cy" to="360 cx cy" dur="1.6s" repeatCount="indefinite"/>`.
+
+3. Far (Left) Leg, Crank & Pedal (draw BEHIND frame, dark orange `#c2410c`):
+- 9-keyframe pedal center `(x; y)`:
+  `x`: `344;355;380;405;416;405;380;355;344`
+  `y`: `350;325;314;325;350;375;386;375;350`
+- Crank `<line x1="380" y1="350" x2="344" y2="350" stroke="#64748b" stroke-width="6" stroke-linecap="round">` animating `x2` & `y2` with above values.
+- Horizontal pedal `<rect x="332" y="346" width="24" height="8" rx="3" fill="#334155">` animating `x` (`332;343;368;393;404;393;368;343;332`) & `y` (`346;321;310;321;346;371;382;371;346`).
+- Leg `<path fill="none" stroke="#c2410c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">` animating `d`:
+  `M 336 232 L 368 285 L 344 345; M 336 232 L 382 270 L 355 320; M 336 232 L 398 264 L 380 309; M 336 232 L 404 270 L 405 320; M 336 232 L 398 280 L 416 345; M 336 232 L 385 298 L 405 370; M 336 232 L 368 306 L 380 381; M 336 232 L 362 300 L 355 370; M 336 232 L 368 285 L 344 345`
+- Webbed foot `<g>` containing `<path d="M -10 -5 L 14 -5 L 16 0 L -10 0 Z" fill="#c2410c"/>`, animated with `<animateTransform attributeName="transform" type="translate" values="344 346;355 321;380 310;405 321;416 346;405 371;380 382;355 371;344 346" dur="1.6s" repeatCount="indefinite"/>` so sole rests flush on pedal top.
+
+4. Continuous Zero-Gap Bike Frame & Handlebar (`stroke="#1d4ed8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"`):
+- Connected tubes sharing exact endpoints: chainstay `(230,350)-(380,350)`, seatstay `(230,350)-(330,240)`, seat tube `(380,350)-(330,240)`, down tube `(380,350)-(495,245)`, top tube `(330,240)-(495,245)`.
+- Head tube `(490,230)-(505,265)` (passes through `(495,245)`), front fork `(505,265)-(550,350)`.
+- Stem `(490,230)-(485,202)` (`#334155`, width 7), handlebar `(485,202)-(452,198)` (`#334155`, width 7), rubber grip `(464,199)-(446,197)` (`#0f172a`, width 11).
+- Seatpost `(330,240)-(322,222)` (`#475569`, width 6), saddle `<path d="M 294 222 Q 322 214 350 222 Q 322 229 294 222 Z" fill="#1e293b"/>`.
+- Chainring at `(380,350)` (`r=20`) + upper/lower chain lines to `(230,350)`.
+
+5. Pelican (sitting on saddle `(322,222)`, gentle bob `<animateTransform type="translate" values="0 0;0 -3;0 0;0 -3;0 0" dur="1.6s" repeatCount="indefinite"/>`):
+- White plump body (`#ffffff`, stroke `#334155` width 3) centered `(336,196)` with tail feathers left and belly resting at `y=220`.
+- Curved white neck from `(376,184)` to head `(406,130, r=24)`.
+- Orange upper beak `(426,122)-(506,134)` (`#f97316`) + large curved throat pouch `(422,135) Q 466 168 504 135` (`#fb923c`).
+- Eye `(413,124, r=4)` with white glint.
+- Light-gray-white wing reaching from `(345,192)` forward to grip `(452,198)`.
+
+6. Near (Right) Leg, Crank & Pedal (draw IN FRONT, bright orange `#f97316`, 180° opposite far side):
+- Crank `<line x1="380" y1="350" x2="416" y2="350" stroke="#475569" stroke-width="6" stroke-linecap="round">` animating `x2` (`416;405;380;355;344;355;380;405;416`) & `y2` (`350;375;386;375;350;325;314;325;350`).
+- Horizontal pedal `<rect x="404" y="346" width="24" height="8" rx="3" fill="#0f172a">` animating `x` (`404;393;368;343;332;343;368;393;404`) & `y` (`346;371;382;371;346;321;310;321;346`).
+- Leg `<path fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">` animating `d`:
+  `M 342 232 L 398 280 L 416 345; M 342 232 L 385 298 L 405 370; M 342 232 L 368 306 L 380 381; M 342 232 L 362 300 L 355 370; M 342 232 L 368 285 L 344 345; M 342 232 L 382 270 L 355 320; M 342 232 L 398 264 L 380 309; M 342 232 L 404 270 L 405 320; M 342 232 L 398 280 L 416 345`
+- Webbed foot `<g>` containing `<path d="M -10 -5 L 14 -5 L 16 0 L -10 0 Z" fill="#f97316"/>`, animated with `<animateTransform attributeName="transform" type="translate" values="416 346;405 371;380 382;355 371;344 346;355 321;380 310;405 321;416 346" dur="1.6s" repeatCount="indefinite"/>`.
