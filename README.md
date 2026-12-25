@@ -11,7 +11,8 @@
 |---|---|---|
 | **原始底模 FP8**（57 GB，供自定义专家裁剪） | ModelScope 魔搭社区 | https://modelscope.cn/models/Qwen/Qwen4-35B-A3B-FP8 |
 | **裁剪成品 `128e-MLX-4bit`**（16GB Mac mini M4 直跑） | ModelScope 魔搭社区 | https://modelscope.cn/models/zmg666/Qwen4-35B-A3B-128e-MLX-4bit |
-| **裁剪成品 `128e-MLX-4bit`**（海外镜像） | Hugging Face | https://huggingface.co/Zhang-mg/Qwen4-35B-A3B-128e-MLX-4bit |
+
+> **提示**：Hugging Face 镜像（`Zhang-mg/Qwen4-35B-A3B-128e-MLX-4bit`）目前收到乱码反馈，已暂时下线链接排查中，请暂勿下载该 HF 镜像。
 
 ---
 
